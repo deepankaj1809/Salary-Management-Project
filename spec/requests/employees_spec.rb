@@ -130,4 +130,64 @@ RSpec.describe "Employees API", type: :request do
       expect(response).to have_http_status(:not_found)
     end
   end
+
+  # Salary calculation endpoints
+  describe "GET /employees/:id/salary" do
+    let!(:india_employee) do
+      Employee.create!(
+        full_name: "India Employee",
+        job_title: "Engineer",
+        country: "India",
+        salary: 50000
+      )
+    end
+
+    let!(:us_employee) do
+      Employee.create!(
+        full_name: "US Employee",
+        job_title: "Engineer",
+        country: "United States",
+        salary: 60000
+      )
+    end
+
+    let!(:other_employee) do
+      Employee.create!(
+        full_name: "Other Employee",
+        job_title: "Engineer",
+        country: "France",
+        salary: 70000
+      )
+    end
+
+    it "calculates salary with 10% deduction for India" do
+      get "/employees/#{india_employee.id}/salary"
+      expect(response).to have_http_status(:ok)
+      body = JSON.parse(response.body)
+      expect(body["gross_salary"]).to eq(50000)
+      expect(body["deductions"]).to eq(5000)
+      expect(body["net_salary"]).to eq(45000)
+    end
+
+    it "calculates salary with 12% deduction for US" do
+      get "/employees/#{us_employee.id}/salary"
+      body = JSON.parse(response.body)
+      expect(body["gross_salary"]).to eq(60000)
+      expect(body["deductions"]).to eq(7200)
+      expect(body["net_salary"]).to eq(52800)
+    end
+
+    it "calculates salary with 0 deduction for other countries" do
+      get "/employees/#{other_employee.id}/salary"
+      body = JSON.parse(response.body)
+      expect(body["gross_salary"]).to eq(70000)
+      expect(body["deductions"]).to eq(0)
+      expect(body["net_salary"]).to eq(70000)
+    end
+
+    it "returns 404 if employee not found" do
+      get "/employees/9999/salary"
+      expect(response).to have_http_status(:not_found)
+    end
+  end
 end
