@@ -169,7 +169,7 @@ RSpec.describe "Employees API", type: :request do
       expect(body["net_salary"]).to eq(45000)
     end
 
-    it "calculates salary with 12% deduction for US" do
+    it "calculates salary with 12% deduction for United States" do
       get "/employees/#{us_employee.id}/salary"
       body = JSON.parse(response.body)
       expect(body["gross_salary"]).to eq(60000)
@@ -196,7 +196,7 @@ RSpec.describe "Employees API", type: :request do
     before do
       Employee.create!(full_name: "Ashok Kumar", job_title: "Engineer", country: "India", salary: 80000)
       Employee.create!(full_name: "Sahil Singh", job_title: "Manager", country: "India", salary: 60000)
-      Employee.create!(full_name: "Stuart Little", job_title: "Pilot", country: "US", salary: 90000)
+      Employee.create!(full_name: "Stuart Little", job_title: "Pilot", country: "United States", salary: 90000)
     end
 
     it "returns min, max, and avg salary for a country" do
@@ -218,7 +218,7 @@ RSpec.describe "Employees API", type: :request do
   describe "GET /employees/metrics/job_title" do
     before do
       Employee.create!(full_name: "Ashmina Kaur", job_title: "Engineer", country: "India", salary: 90000)
-      Employee.create!(full_name: "Alex J", job_title: "Engineer", country: "US", salary: 60000)
+      Employee.create!(full_name: "Alex J", job_title: "Engineer", country: "United States", salary: 60000)
     end
 
     it "returns avg salary for a job title" do

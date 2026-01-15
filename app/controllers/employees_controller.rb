@@ -48,14 +48,15 @@ class EmployeesController < ApplicationController
     employee = Employee.find_by(id: params[:id])
     if employee
       gross = employee.salary
-      deduction = case employee.country
-                  when "India"
-                    (gross * 0.10).to_i
-                  when "United States"
-                    (gross * 0.12).to_i
-                  else
-                    0
-                  end
+      deduction =
+        case employee.country
+        when "India"
+          (gross * 0.10).to_i
+        when "United States"
+          (gross * 0.12).to_i
+        else
+          0
+        end
       net = gross - deduction
       render json: {
         gross_salary: gross,
@@ -70,7 +71,7 @@ class EmployeesController < ApplicationController
   def country_metrics
     country = params[:country]
     employees = Employee.where(country: country)
-    
+
     if employees.exists?
       render json: {
         country: country,
