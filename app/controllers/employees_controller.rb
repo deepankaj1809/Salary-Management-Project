@@ -67,6 +67,36 @@ class EmployeesController < ApplicationController
     end
   end
 
+  def country_metrics
+    country = params[:country]
+    employees = Employee.where(country: country)
+    
+    if employees.exists?
+      render json: {
+        country: country,
+        min_salary: employees.minimum(:salary),
+        max_salary: employees.maximum(:salary),
+        avg_salary: employees.average(:salary).to_f.round
+      }, status: :ok
+    else
+      render json: { error: "No employees found for country #{country}" }, status: :not_found
+    end
+  end
+
+  def job_title_metrics
+    job_title = params[:job_title]
+    employees = Employee.where(job_title: job_title)
+
+    if employees.exists?
+      render json: {
+        job_title: job_title,
+        avg_salary: employees.average(:salary).to_f.round
+      }, status: :ok
+    else
+      render json: { error: "No employees found for job title #{job_title}" }, status: :not_found
+    end
+  end
+
   private
 
   def employee_params
