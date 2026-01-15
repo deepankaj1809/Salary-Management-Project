@@ -18,4 +18,42 @@ RSpec.describe "Employees API", type: :request do
       expect(body.first["full_name"]).to eq("Deepankaj Birendra")
     end
   end
+
+  describe "POST /employees" do
+    let(:valid_params) do
+      {
+        employee: {
+          full_name: "Rahul Sharma",
+          job_title: "Backend Engineer",
+          country: "India",
+          salary: 60000
+        }
+      }
+    end
+
+    let(:invalid_params) do
+      {
+        employee: {
+          full_name: nil,
+          job_title: "Backend Engineer",
+          country: "India",
+          salary: 60000
+        }
+      }
+    end
+
+    it "creates an employee with valid params" do
+      post "/employees", params: valid_params
+
+      expect(response).to have_http_status(:created)
+      body = JSON.parse(response.body)
+      expect(body["full_name"]).to eq("Rahul Sharma")
+    end
+
+    it "returns error when params are invalid" do
+      post "/employees", params: invalid_params
+
+      expect(response).to have_http_status(:unprocessable_entity)
+    end
+  end
 end
