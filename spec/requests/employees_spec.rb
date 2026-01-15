@@ -190,4 +190,48 @@ RSpec.describe "Employees API", type: :request do
       expect(response).to have_http_status(:not_found)
     end
   end
+
+  # Salary Metrics Endpoints
+  describe "GET /employees/metrics/country" do
+    before do
+      Employee.create!(full_name: "Ashok Kumar", job_title: "Engineer", country: "India", salary: 80000)
+      Employee.create!(full_name: "Sahil Singh", job_title: "Manager", country: "India", salary: 60000)
+      Employee.create!(full_name: "Stuart Little", job_title: "Pilot", country: "US", salary: 90000)
+    end
+
+    it "returns min, max, and avg salary for a country" do
+      get "/employees/metrics/country", params: { country: "India" }
+      expect(response).to have_http_status(:ok)
+      body = JSON.parse(response.body)
+      expect(body["country"]).to eq("India")
+      expect(body["min_salary"]).to eq(60000)
+      expect(body["max_salary"]).to eq(80000)
+      expect(body["avg_salary"]).to eq(70000)
+    end
+
+    it "returns 404 if no employees found for the country" do
+      get "/employees/metrics/country", params: { country: "France" }
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
+  describe "GET /employees/metrics/job_title" do
+    before do
+      Employee.create!(full_name: "Ashmina Kaur", job_title: "Engineer", country: "India", salary: 90000)
+      Employee.create!(full_name: "Alex J", job_title: "Engineer", country: "US", salary: 60000)
+    end
+
+    it "returns avg salary for a job title" do
+      get "/employees/metrics/job_title", params: { job_title: "Engineer" }
+      expect(response).to have_http_status(:ok)
+      body = JSON.parse(response.body)
+      expect(body["job_title"]).to eq("Engineer")
+      expect(body["avg_salary"]).to eq(75000)
+    end
+
+    it "returns 404 if no employees found for the job title" do
+      get "/employees/metrics/job_title", params: { job_title: "Manager" }
+      expect(response).to have_http_status(:not_found)
+    end
+  end
 end
