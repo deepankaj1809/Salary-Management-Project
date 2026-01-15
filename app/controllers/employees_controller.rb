@@ -44,6 +44,29 @@ class EmployeesController < ApplicationController
     end
   end
 
+  def salary
+    employee = Employee.find_by(id: params[:id])
+    if employee
+      gross = employee.salary
+      deduction = case employee.country
+                  when "India"
+                    (gross * 0.10).to_i
+                  when "United States"
+                    (gross * 0.12).to_i
+                  else
+                    0
+                  end
+      net = gross - deduction
+      render json: {
+        gross_salary: gross,
+        deductions: deduction,
+        net_salary: net
+      }, status: :ok
+    else
+      render json: { error: "Employee not found" }, status: :not_found
+    end
+  end
+
   private
 
   def employee_params
