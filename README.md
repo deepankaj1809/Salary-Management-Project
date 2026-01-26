@@ -1,7 +1,6 @@
-# Incubyte Salary Management Kata
+# Salary Management Project
 
-This repository contains an API-only Ruby on Rails application built as part of the
-Incubyte Software Craftsperson (ROR) hiring assessment.
+This repository contains an API-only Ruby on Rails application.
 
 The project demonstrates strict Test-Driven Development (TDD), clean API design,
 and production-ready backend engineering practices.
